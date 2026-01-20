@@ -7,6 +7,7 @@ import os
 import asyncio
 from dotenv import load_dotenv
 from pyrogram import Client
+from pyrogram.enums import ParseMode
 
 load_dotenv()
 
@@ -33,6 +34,8 @@ class TelegramClient:
 
     async def __aenter__(self):
         await self.client.start()
+        # Устанавливаем глобальный parse mode для HTML и Markdown
+        self.client.set_parse_mode(ParseMode.DEFAULT)
         return self
 
     async def __aexit__(self, exc_type, exc_val, exc_tb):

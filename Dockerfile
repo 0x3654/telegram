@@ -12,8 +12,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Копирование скриптов
+# Копирование скриптов и API
 COPY scripts/ ./scripts/
+COPY app.py ./
 
 # Создание папки для сессий
 RUN mkdir -p /app/sessions

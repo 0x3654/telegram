@@ -57,3 +57,17 @@ services:
       - ./sessions:/app/sessions
     restart: "no"
     command: python scripts/test_connection.py
+
+  telegram-api:
+    build: .
+    container_name: telegram-api
+    ports:
+      - "5001:5000"
+    env_file:
+      - .env
+    volumes:
+      - ./sessions:/app/sessions
+    restart: unless-stopped
+    command: python app.py
+    environment:
+      - PYTHONPATH=/app/scripts

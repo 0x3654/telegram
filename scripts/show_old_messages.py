@@ -12,8 +12,33 @@ load_dotenv()
 
 client = TelegramClient()
 
+async def get_old_messages(chat_id, limit=5):
+    """Возвращает N самых старых сообщений"""
+    async with client:
+        chat = await client.get_chat(chat_id)
+        messages = []
+
+        count = 0
+        async for message in client.get_chat_history(chat.id, reverse=True):
+            if count >= limit:
+                break
+
+            count += 1
+
+            msg_data = {
+                'id': message.id,
+                'date': message.date.isoformat(),
+                'text': message.text if message.text else None,
+                'caption': message.caption if hasattr(message, 'caption') and message.caption else None
+            }
+
+            messages.append(msg_data)
+
+        return messages
+
+
 async def show_old_messages(chat_id, limit=5):
-    """Показать N самых старых сообщений"""
+    """CLI версия: показать N самых старых сообщений"""
 
     async with client:
         try:
@@ -24,26 +49,19 @@ async def show_old_messages(chat_id, limit=5):
             print(f"📋 {limit} самых старых сообщений:")
             print("="*60)
 
-            count = 0
-            # Получаем историю в обратном порядке (от старых к новым)
-            async for message in client.get_chat_history(chat.id, reverse=True):
-                if count >= limit:
-                    break
+            messages = await get_old_messages(chat_id, limit)
 
-                count += 1
+            for i, msg in enumerate(messages, 1):
+                date_str = msg['date']
+                print(f"\n[{i}] ID: {msg['id']} | {date_str}")
 
-                # Заголовок сообщения
-                date_str = message.date.strftime('%Y-%m-%d %H:%M:%S')
-                print(f"\n[{count}] ID: {message.id} | {date_str}")
-
-                # Текст сообщения
-                if message.text:
-                    text = message.text
+                if msg['text']:
+                    text = msg['text']
                     if len(text) > 200:
                         text = text[:200] + "..."
                     print(f"📝 {text}")
-                elif message.caption:
-                    caption = message.caption
+                elif msg['caption']:
+                    caption = msg['caption']
                     if len(caption) > 200:
                         caption = caption[:200] + "..."
                     print(f"🖼️ [Media] {caption}")

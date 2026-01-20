@@ -1,5 +1,6 @@
 # Telegram сессии
 sessions/
+sessions-advanced/
 
 # Environment variables
 .env
