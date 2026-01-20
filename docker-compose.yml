@@ -1,0 +1,59 @@
+services:
+  cleanup:
+    build: .
+    container_name: telegram-watchtower-cleanup
+    env_file:
+      - .env
+    volumes:
+      - ./sessions:/app/sessions
+    restart: "no"
+
+  list-chats:
+    build: .
+    container_name: telegram-list-chats
+    env_file:
+      - .env
+    volumes:
+      - ./sessions:/app/sessions
+    restart: "no"
+    command: python scripts/list_chats.py
+
+  read-messages:
+    build: .
+    container_name: telegram-read-messages
+    env_file:
+      - .env
+    volumes:
+      - ./sessions:/app/sessions
+    restart: "no"
+    command: python scripts/read_messages.py
+
+  delete-by-id:
+    build: .
+    container_name: telegram-delete-by-id
+    env_file:
+      - .env
+    volumes:
+      - ./sessions:/app/sessions
+    restart: "no"
+    command: python scripts/delete_by_id.py
+
+  show-old-messages:
+    build: .
+    container_name: telegram-show-old-messages
+    env_file:
+      - .env
+    volumes:
+      - ./sessions:/app/sessions
+    restart: "no"
+    command: python scripts/show_old_messages.py
+
+  test-connection:
+    build: .
+    container_name: telegram-test-connection
+    env_file:
+      - .env
+    volumes:
+      - ./sessions:/app/sessions
+    restart: "no"
+    command: python scripts/test_connection.py
