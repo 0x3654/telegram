@@ -109,6 +109,56 @@ async def with_timeout(coro, timeout_seconds=60):
 
 # ===== HELPER FUNCTIONS FOR MESSAGE FORMATTING =====
 
+def parse_message_ids(ids_input):
+    """Парсит message_ids - поддерживает числа, строки с диапазонами и списки
+
+    Примеры:
+        123 -> [123]
+        "123-125" -> [123, 124, 125]
+        "125-123" -> [123, 124, 125] (автопереворот диапазона)
+        "123,125,127" -> [123, 125, 127]
+        [123, "125-127"] -> [123, 125, 126, 127]
+    """
+    result = []
+
+    if isinstance(ids_input, int):
+        return [ids_input]
+
+    if isinstance(ids_input, list):
+        for item in ids_input:
+            result.extend(parse_message_ids(item))
+        return result
+
+    if isinstance(ids_input, str):
+        # Проверка на диапазон вида "258284-258276"
+        if '-' in ids_input:
+            try:
+                start, end = ids_input.split('-')
+                start_id = int(start.strip())
+                end_id = int(end.strip())
+
+                # Автопереворот если начало больше конца
+                if start_id > end_id:
+                    start_id, end_id = end_id, start_id
+
+                result.extend(range(start_id, end_id + 1))
+            except ValueError:
+                pass
+        else:
+            # Обработка запятых в строке
+            parts = ids_input.split(',')
+            for part in parts:
+                part = part.strip()
+                if part:
+                    try:
+                        result.append(int(part))
+                    except ValueError:
+                        # Если это не число и не диапазон, пробуем рекурсивно
+                        result.extend(parse_message_ids(part))
+
+    return result
+
+
 def format_sender_info(message):
     """Форматирует информацию об отправителе"""
     if message.from_user:
@@ -383,7 +433,6 @@ async def delete_messages_handler(arguments: dict) -> list[TextContent]:
             return [TextContent(type="text", text="❌ Не указан chat_id или message_ids")]
 
         # Парсим message_ids (поддержка диапазонов)
-        from app import parse_message_ids
         message_ids = parse_message_ids(message_ids_input)
 
         if not message_ids:
