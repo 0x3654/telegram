@@ -33,7 +33,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY scripts ./scripts/
 COPY mcp/telegram_mcp_server.py .
 
-# Копирование сессии Telegram
-COPY sessions/cleanup.session /app/sessions/cleanup.session
+# Persistent volume for Telegram sessions
+VOLUME ["/app/sessions"]
 
 CMD ["python", "telegram_mcp_server.py"]

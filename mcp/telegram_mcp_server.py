@@ -503,9 +503,36 @@ Username: {getattr(chat, 'username', 'N/A')}
 
 # ===== AUTH HANDLERS =====
 
-# Глобальное состояние для auth (между вызовами MCP tools)
-_auth_client = None
-_auth_phone = None
+import json
+from pathlib import Path
+
+# Файл для сохранения состояния авторизации между запусками контейнера
+_AUTH_STATE_FILE = Path("/app/sessions/.mcp_auth_state.json")
+
+
+def _save_auth_state(phone: str):
+    """Сохранить телефон в файл на volume"""
+    _AUTH_STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with open(_AUTH_STATE_FILE, 'w') as f:
+        json.dump({'phone': phone, 'timestamp': datetime.now().isoformat()}, f)
+
+
+def _load_auth_state():
+    """Загрузить телефон из файла"""
+    if _AUTH_STATE_FILE.exists():
+        try:
+            with open(_AUTH_STATE_FILE) as f:
+                data = json.load(f)
+                return data.get('phone')
+        except:
+            pass
+    return None
+
+
+def _clear_auth_state():
+    """Удалить файл состояния"""
+    if _AUTH_STATE_FILE.exists():
+        _AUTH_STATE_FILE.unlink()
 
 
 async def auth_check_handler(arguments: dict) -> list[TextContent]:
@@ -559,7 +586,6 @@ async def auth_check_handler(arguments: dict) -> list[TextContent]:
 
 async def auth_send_code_handler(arguments: dict) -> list[TextContent]:
     """Шаг 1: Отправить код на телефон"""
-    global _auth_client, _auth_phone
 
     try:
         # Проверим - может уже авторизованы?
@@ -578,12 +604,18 @@ async def auth_send_code_handler(arguments: dict) -> list[TextContent]:
         if not phone:
             return [TextContent(type="text", text="❌ Не указан номер телефона. Используйте: auth_send_code(phone='+79991234567')")]
 
-        # Создаём временный клиент для авторизации
-        _auth_client = TelegramClient(session_name=os.getenv('TELEGRAM_SESSION_NAME', 'cleanup'))
-        _auth_phone = phone
+        # Создаём временный клиент для отправки кода
+        temp_client = TelegramClient(session_name=os.getenv('TELEGRAM_SESSION_NAME', 'cleanup'))
+        await temp_client.client.connect()
 
         # Отправляем код на телефон
-        sent = await _auth_client.client.send_code(phone)
+        await temp_client.client.send_code(phone)
+
+        # Сохраняем телефон в файл на volume для следующего запуска контейнера
+        _save_auth_state(phone)
+
+        # Отключаем клиент (сессия сохраняется)
+        await temp_client.client.disconnect()
 
         result = f"""
 ✅ Код отправлен на телефон {phone}
@@ -601,16 +633,15 @@ async def auth_send_code_handler(arguments: dict) -> list[TextContent]:
         return [TextContent(type="text", text=result)]
 
     except Exception as e:
-        _auth_client = None
-        _auth_phone = None
         return [TextContent(type="text", text=f"❌ Ошибка отправки кода: {str(e)}")]
 
 
 async def auth_sign_in_handler(arguments: dict) -> list[TextContent]:
     """Шаг 2: Ввести код (и пароль если нужна 2FA)"""
-    global _auth_client, _auth_phone
 
-    if not _auth_client or not _auth_phone:
+    # Загружаем телефон из файла (сохранен из предыдущего запуска контейнера)
+    phone = _load_auth_state()
+    if not phone:
         return [TextContent(type="text", text="❌ Сначала нужно отправить код через auth_send_code. Пример: \"Отправь код на телефон +79991234567\"")]
 
     try:
@@ -620,9 +651,13 @@ async def auth_sign_in_handler(arguments: dict) -> list[TextContent]:
         if not code:
             return [TextContent(type="text", text="❌ Не указан код. Используйте: auth_sign_in(code='12345')")]
 
+        # Создаём клиент и подключаемся к сессии
+        auth_client = TelegramClient(session_name=os.getenv('TELEGRAM_SESSION_NAME', 'cleanup'))
+        await auth_client.client.connect()
+
         # Пытаемся авторизоваться с кодом
         try:
-            await _auth_client.client.sign_in(_auth_phone, code)
+            await auth_client.client.sign_in(phone, code)
 
         except Exception as e:
             error_str = str(e).lower()
@@ -644,21 +679,20 @@ async def auth_sign_in_handler(arguments: dict) -> list[TextContent]:
                     return [TextContent(type="text", text=result)]
 
                 # Авторизуемся с паролем
-                await _auth_client.client.sign_in(password=password)
+                await auth_client.client.sign_in(password=password)
             else:
                 # Другая ошибка - пробрасываем дальше
                 raise
 
         # Авторизация успешна!
-        me = await _auth_client.client.get_me()
+        me = await auth_client.client.get_me()
 
         # Сохраняем сессию на диск
-        await _auth_client.client.save_session()
-        await _auth_client.client.disconnect()
+        await auth_client.client.save_session()
+        await auth_client.client.disconnect()
 
-        # Сбрасываем глобальное состояние
-        _auth_client = None
-        _auth_phone = None
+        # Очищаем файл состояния авторизации
+        _clear_auth_state()
 
         result = f"""
 🎉 АВТОРИЗАЦИЯ УСПЕШНА!
@@ -682,8 +716,6 @@ async def auth_sign_in_handler(arguments: dict) -> list[TextContent]:
         return [TextContent(type="text", text=result)]
 
     except Exception as e:
-        _auth_client = None
-        _auth_phone = None
         return [TextContent(type="text", text=f"❌ Ошибка авторизации: {str(e)}")]
 
 
