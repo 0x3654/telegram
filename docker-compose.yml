@@ -1,65 +1,6 @@
 services:
-  cleanup:
-    build: .
-    container_name: telegram-watchtower-cleanup
-    env_file:
-      - .env
-    volumes:
-      - ./sessions:/app/sessions
-    restart: "no"
-
-  list-chats:
-    build: .
-    container_name: telegram-list-chats
-    env_file:
-      - .env
-    volumes:
-      - ./sessions:/app/sessions
-    restart: "no"
-    command: python scripts/list_chats.py
-
-  read-messages:
-    build: .
-    container_name: telegram-read-messages
-    env_file:
-      - .env
-    volumes:
-      - ./sessions:/app/sessions
-    restart: "no"
-    command: python scripts/read_messages.py
-
-  delete-by-id:
-    build: .
-    container_name: telegram-delete-by-id
-    env_file:
-      - .env
-    volumes:
-      - ./sessions:/app/sessions
-    restart: "no"
-    command: python scripts/delete_by_id.py
-
-  show-old-messages:
-    build: .
-    container_name: telegram-show-old-messages
-    env_file:
-      - .env
-    volumes:
-      - ./sessions:/app/sessions
-    restart: "no"
-    command: python scripts/show_old_messages.py
-
-  test-connection:
-    build: .
-    container_name: telegram-test-connection
-    env_file:
-      - .env
-    volumes:
-      - ./sessions:/app/sessions
-    restart: "no"
-    command: python scripts/test_connection.py
-
   telegram-api:
-    build: .
+    image: docker.io/0x3654/telegram-api:latest
     container_name: telegram-api
     ports:
       - "5001:5000"
@@ -67,7 +8,11 @@ services:
       - .env
     volumes:
       - ./sessions:/app/sessions
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro
     restart: unless-stopped
-    command: python app.py
     environment:
       - PYTHONPATH=/app/scripts
+      - TELEGRAM_SESSION_NAME=cleanup
+    labels:
+      - "com.centurylinklabs.watchtower.enable=false"

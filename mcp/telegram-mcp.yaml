@@ -1,0 +1,61 @@
+version: 3
+name: telegram-mcp
+displayName: Telegram MCP Catalog
+registry:
+  telegram-mcp:
+    title: Telegram MCP Server
+    description: Full-featured Telegram MCP server for managing chats, messages, and automating Telegram
+    type: server
+    dateAdded: "2025-01-23T00:00:00Z"
+    image: docker.io/0x3654/telegram-mcp:latest
+    readme: https://github.com/modelcontextprotocol/servers
+    icon: https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Telegram_logo.svg/512px-Telegram_logo.svg.png
+    tools:
+      - name: telegram_auth_check
+        description: Check Telegram authorization status
+      - name: telegram_auth_send_code
+        description: Send verification code to phone
+      - name: telegram_auth_sign_in
+        description: Sign in with code and optional 2FA password
+      - name: telegram_list_chats
+        description: Get list of all Telegram chats
+      - name: telegram_get_messages
+        description: Get messages from a chat
+      - name: telegram_send_message
+        description: Send text message to chat
+      - name: telegram_get_chat_info
+        description: Get detailed information about a chat
+      - name: telegram_delete_messages
+        description: Delete messages by IDs (supports ranges)
+      - name: telegram_delete_by_pattern
+        description: Delete messages by pattern over date range
+    secrets:
+      - name: telegram.api_id
+        env: TELEGRAM_API_ID
+        example: your_api_id_here
+        description: Get your API ID from https://my.telegram.org/apps
+      - name: telegram.api_hash
+        env: TELEGRAM_API_HASH
+        example: your_api_hash_here
+        description: Get your API Hash from https://my.telegram.org/apps
+    env:
+      - name: TELEGRAM_SESSION_NAME
+        value: cleanup
+      - name: PYTHONPATH
+        value: /app/scripts
+    command:
+      - python
+      - telegram_mcp_server.py
+    prompts: 0
+    metadata:
+      pulls: 0
+      stars: 0
+      githubStars: 0
+      category: messaging
+      tags:
+        - telegram
+        - messaging
+        - chat
+        - social
+      license: Apache-2.0
+      owner: local

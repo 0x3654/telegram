@@ -8,13 +8,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     python3-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Установка Python зависимостей
-COPY requirements.txt .
+# Копирование зависимостей
+COPY api/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Копирование скриптов и API
-COPY scripts/ ./scripts/
-COPY app.py ./
+# Копирование кода
+COPY scripts ./scripts/
+COPY api/app.py .
 
 # Создание папки для сессий
 RUN mkdir -p /app/sessions
+
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "5000", "--workers", "1", "--loop", "uvloop", "--log-level", "info"]

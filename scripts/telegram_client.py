@@ -59,9 +59,17 @@ class TelegramClient:
         async for message in self.client.get_chat_history(chat_id, limit, offset_id, reverse):
             yield message
 
-    async def delete_messages(self, chat_id, message_ids):
-        """Удалить сообщения по ID"""
-        return await self.client.delete_messages(chat_id, message_ids)
+    async def delete_messages(self, chat_id, message_ids, revoke=None):
+        """Удалить сообщения по ID
+
+        Args:
+            chat_id: ID чата
+            message_ids: ID или список ID сообщений
+            revoke: Если True - удалить для всех, если False/None - только у себя
+        """
+        if revoke is None:
+            return await self.client.delete_messages(chat_id, message_ids)
+        return await self.client.delete_messages(chat_id, message_ids, revoke=revoke)
 
     async def get_messages(self, chat_id, message_ids):
         """Получить сообщения по ID"""
