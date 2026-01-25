@@ -4,10 +4,10 @@ FROM python:3.11-slim
 LABEL org.opencontainers.image.title="Telegram MCP Server"
 LABEL org.opencontainers.image.description="Model Context Protocol server for Telegram integration - manage chats, messages, and automate Telegram"
 LABEL org.opencontainers.image.version="1.0.0"
-LABEL org.opencontainers.image.authors="Your Name <your@email.com>"
+LABEL org.opencontainers.image.authors="0x3654"
 LABEL org.opencontainers.image.license="Apache-2.0"
-LABEL org.opencontainers.image.source="https://github.com/yourusername/telegram"
-LABEL org.opencontainers.image.documentation="https://github.com/yourusername/telegram#readme"
+LABEL org.opencontainers.image.source="https://github.com/0x3654/telegram"
+LABEL org.opencontainers.image.documentation="https://github.com/0x3654/telegram#readme"
 
 # MCP-specific labels for Docker MCP Toolkit
 LABEL mcp.server.name="telegram-mcp"

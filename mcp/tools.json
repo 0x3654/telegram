@@ -1,0 +1,154 @@
+[
+  {
+    "name": "telegram_auth_check",
+    "description": "Check Telegram authorization status",
+    "arguments": []
+  },
+  {
+    "name": "telegram_auth_send_code",
+    "description": "Send verification code to phone for authorization",
+    "arguments": [
+      {
+        "name": "phone",
+        "type": "string",
+        "description": "Phone number with country code (e.g., +79991234567)"
+      }
+    ]
+  },
+  {
+    "name": "telegram_auth_sign_in",
+    "description": "Sign in with code from SMS and optional 2FA password",
+    "arguments": [
+      {
+        "name": "code",
+        "type": "string",
+        "description": "Verification code from SMS"
+      },
+      {
+        "name": "password",
+        "type": "string",
+        "description": "2FA password if enabled (optional)"
+      }
+    ]
+  },
+  {
+    "name": "telegram_list_chats",
+    "description": "List all Telegram chats with IDs",
+    "arguments": []
+  },
+  {
+    "name": "telegram_get_messages",
+    "description": "Get recent messages from a Telegram chat",
+    "arguments": [
+      {
+        "name": "chat_id",
+        "type": "integer",
+        "description": "Chat ID (can be obtained from telegram_list_chats)"
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "description": "Number of messages to retrieve (default: 10)"
+      }
+    ]
+  },
+  {
+    "name": "telegram_send_message",
+    "description": "Send text message to a Telegram chat",
+    "arguments": [
+      {
+        "name": "chat_id",
+        "type": "integer",
+        "description": "Target chat ID"
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "description": "Message text to send"
+      },
+      {
+        "name": "parse_mode",
+        "type": "string",
+        "description": "Format mode: Markdown, HTML, or None (optional)"
+      },
+      {
+        "name": "disable_web_page_preview",
+        "type": "boolean",
+        "description": "Disable link preview (optional)"
+      },
+      {
+        "name": "disable_notification",
+        "type": "boolean",
+        "description": "Send silently without sound (optional)"
+      },
+      {
+        "name": "reply_to_message_id",
+        "type": "integer",
+        "description": "Reply to specific message ID (optional)"
+      }
+    ]
+  },
+  {
+    "name": "telegram_delete_messages",
+    "description": "Delete messages by ID(s). Supports single IDs, ranges, and comma-separated lists",
+    "arguments": [
+      {
+        "name": "chat_id",
+        "type": "integer",
+        "description": "Chat ID"
+      },
+      {
+        "name": "message_ids",
+        "type": "string",
+        "description": "Message IDs (e.g., '123', '123-125', '123,125,127')"
+      },
+      {
+        "name": "revoke",
+        "type": "boolean",
+        "description": "True = delete for everyone, False/None = only for you"
+      }
+    ]
+  },
+  {
+    "name": "telegram_delete_by_pattern",
+    "description": "Delete messages matching text patterns from last N hours",
+    "arguments": [
+      {
+        "name": "chat_id",
+        "type": "integer",
+        "description": "Chat ID"
+      },
+      {
+        "name": "patterns",
+        "type": "array",
+        "description": "List of text patterns to search for"
+      },
+      {
+        "name": "hours",
+        "type": "integer",
+        "description": "Time window in hours (default: 24)"
+      },
+      {
+        "name": "dry_run",
+        "type": "boolean",
+        "description": "If true, only show matches without deleting"
+      },
+      {
+        "name": "revoke",
+        "type": "boolean",
+        "description": "True = delete for everyone, False/None = only for you"
+      }
+    ]
+  },
+  {
+    "name": "telegram_get_chat_info",
+    "description": "Get detailed information about a Telegram chat",
+    "arguments": [
+      {
+        "name": "chat_id",
+        "type": "integer",
+        "description": "Chat ID to inspect"
+      }
+    ]
+  }
+]

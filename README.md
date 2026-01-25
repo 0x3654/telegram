@@ -55,23 +55,6 @@ telegram/
 
 ## Quick Start - API
 
-### Z.AI API (Optional)
-
-If you want to use Z.AI models in OpenWebUI:
-
-```bash
-# Add to .env (get key from Claude Desktop Cursor settings)
-ZAI_API_KEY=your_zai_api_key
-ZAI_API_BASE_URL=https://openai.z.ai/v1
-```
-
-Then in OpenWebUI:
-- Settings → Connections → OpenAI
-- Base URL: `https://openai.z.ai/v1`
-- API Key: your Z.AI API key
-
-## Quick Start - API
-
 ```bash
 # 1. Copy configuration template
 cp .env.example .env
@@ -104,23 +87,20 @@ API available at `http://localhost:5001`
 ## Quick Start - MCP
 
 ```bash
-# 1. Create MCP catalog directory (first time only)
+# 1. Create MCP catalog directory
 mkdir -p ~/.docker/mcp/catalogs
 
 # 2. Copy catalog file
 cp mcp/telegram-mcp.yaml ~/.docker/mcp/catalogs/
 
-# 3. Build MCP image
-docker build -f mcp/Dockerfile -t telegram-telegram-mcp:latest .
-
-# 4. Enable server in Docker MCP Toolkit
+# 3. Enable server in Docker MCP Toolkit
 docker mcp server enable telegram-mcp
 
-# 5. Set credentials
+# 4. Set credentials
 docker mcp secret set telegram.api_id your_api_id
 docker mcp secret set telegram.api_hash your_api_hash
 
-# 6. Restart Docker Desktop and MCP client
+# 5. Restart Docker Desktop and MCP client
 ```
 
 **Note:** First-time Telegram authorization is only available through the API (Swagger UI at http://localhost:5001/docs). Use `/auth/send-code` and `/auth/sign-in` endpoints.
@@ -282,7 +262,6 @@ cp .env.example .env
 # 2. Отредактируйте .env
 vi .env
 ```
-
 Заполните в `.env`:
 ```bash
 TELEGRAM_API_ID=ваш_api_id
@@ -290,21 +269,6 @@ TELEGRAM_API_HASH=ваш_api_hash
 API_SECRET_KEY=случайный_секретный_ключ
 TELEGRAM_SESSION_NAME=cleanup  # Опционально, по умолчанию: cleanup
 ```
-
-### 2. Z.AI API (Опционально)
-
-Для использования Z.AI моделей в OpenWebUI:
-
-```bash
-# Добавить в .env (ключ из настроек Claude Desktop Cursor)
-ZAI_API_KEY=ваш_zai_api_key
-ZAI_API_BASE_URL=https://openai.z.ai/v1
-```
-
-Затем в OpenWebUI:
-- Settings → Connections → OpenAI
-- Base URL: `https://openai.z.ai/v1`
-- API Key: ваш Z.AI API key
 
 ```bash
 # 3. Запустить API
@@ -328,17 +292,14 @@ mkdir -p ~/.docker/mcp/catalogs
 # 2. Скопировать файл каталога
 cp mcp/telegram-mcp.yaml ~/.docker/mcp/catalogs/
 
-# 3. Собрать MCP образ
-docker build -f mcp/Dockerfile -t telegram-telegram-mcp:latest .
-
-# 4. Включить сервер в Docker MCP Toolkit
+# 3. Включить сервер в Docker MCP Toolkit
 docker mcp server enable telegram-mcp
 
-# 5. Установить credentials
+# 4. Установить credentials
 docker mcp secret set telegram.api_id ваш_api_id
 docker mcp secret set telegram.api_hash ваш_api_hash
 
-# 6. Перезапустите Docker Desktop и MCP клиент
+# 5. Перезапустите Docker Desktop и MCP клиент
 ```
 
 **Примечание:** Первичная авторизация в Telegram доступна только через API (Swagger UI по адресу http://localhost:5001/docs). Используйте endpoints `/auth/send-code` и `/auth/sign-in`.
